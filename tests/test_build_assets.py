@@ -12,6 +12,7 @@ from PyInstaller.utils.win32.versioninfo import load_version_info_from_text_file
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name
+from packaging.version import Version
 
 from build_scripts import prepare_windows_build_assets as assets
 
@@ -90,7 +91,9 @@ class BuildAssetsTests(unittest.TestCase):
         self.assertEqual(build, {name: development[name] for name in build})
         for name, specifier in development.items():
             with self.subTest(package=name):
-                self.assertEqual("==" + importlib.metadata.version(name), specifier)
+                pinned_version = specifier.removeprefix("==")
+                installed_version = importlib.metadata.version(name)
+                self.assertEqual(Version(installed_version), Version(pinned_version))
 
     def test_windows_dependencies_are_unconditional_direct_inputs(self):
         for filename, expected in (("requirements-build.in", ("pefile", "pywin32-ctypes")),
